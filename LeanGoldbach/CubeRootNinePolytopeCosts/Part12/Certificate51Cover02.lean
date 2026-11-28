@@ -1,0 +1,16 @@
+/-
+Copyright (c) 2026 Alpha Squared Labs. All rights reserved.
+Released under Apache 2.0 license as described in LICENSE.
+Authors: Alpha Squared Labs, Codex
+-/
+import LeanGoldbach.CubeRootNinePolytopeCosts.Part12.Data
+import LeanGoldbach.CubeRootPolytopeShardCheck
+
+namespace LeanGoldbach.CubeRootNinePolytopePart12
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 20000 in
+/-- The simplices for row 51 cover branch 2 under its inherited cell and cut inequalities. -/ theorem certificate51Cover02_checked : certificate51Cover02.check certificate51.simplices ((certificate51.constraints.map fun c i => (c.coefficient certificate51.row i : ℚ) - (c.rhsUnits certificate51.row : ℚ)/200) ++ [certificate51Cut01]) = true := by
+  decide +kernel
+
+end LeanGoldbach.CubeRootNinePolytopePart12

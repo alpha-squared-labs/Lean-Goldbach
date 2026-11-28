@@ -1,0 +1,34 @@
+/-
+Copyright (c) 2026 Alpha Squared Labs. All rights reserved.
+Released under Apache 2.0 license as described in LICENSE.
+Authors: Alpha Squared Labs, Codex
+-/
+import LeanGoldbach.CubeRootNinePolytopeCosts.Part19.Data
+import LeanGoldbach.CubeRootPolytopeShardCheck
+
+/-! Geometry and cost for part of the simplex cover of the nine-factor row 75. -/
+
+namespace LeanGoldbach.CubeRootNinePolytopePart19
+
+set_option Elab.async false
+set_option maxHeartbeats 0
+set_option maxRecDepth 20000
+/-- Oriented projected determinants of the simplices in group 2 of 9-atom row 75, in list order. -/
+private def determinants : List ℚ :=
+  [(mkRat (-1) 123914649600000000), (mkRat 1 170382643200000000), (mkRat (-1) 85191321600000000), (mkRat 1 73021132800000000), (mkRat 1 163586304000000000), (mkRat (-1) 199148544000000000), (mkRat 1 146042265600000000), (mkRat (-1) 73021132800000000), (mkRat (-1) 143138016000000000), (mkRat 1 174254976000000000), (mkRat (-1) 127786982400000000), (mkRat 1 63893491200000000), (mkRat (-1) 194723020800000000), (mkRat 1 180814233600000000), (mkRat 1 170382643200000000), (mkRat (-1) 234276134400000000)]
+/-- Every simplex in group 2 of 9-atom row 75 passes the vertex and barycentric geometry checks after denominators are cleared. -/
+private theorem geometryChecked : simplexGroup02.all (fun s => decide (s.scaledGeometry 178474296000)) = true := by
+  decide +kernel
+/-- The projected determinants computed from group 2 of 9-atom row 75 agree entry by entry with the stored rationals. -/
+private theorem determinantsChecked :
+    simplexGroup02.map (fun s => CubeRootPolytopeSimplex.scaledProjectedDet s.vertices 178474296000) = determinants := by
+  decide +kernel
+/-- The simplices in group 2 of 9-atom row 75 are valid and their quadrature bounds sum to the stated rational cost. -/
+theorem simplexGroup02_valid_and_cost :
+    simplexGroup02.all CubeRootPolytopeSimplex.valid = true ∧ (simplexGroup02.map (·.upper)).sum = (mkRat 7440656018496735322934324368649379314512611346887582117790719873782193108642611513812697087642987534142144335082830775131875 704305134226019382314595424801296966952398042106881806098569995528054854291795789166689371812403087062202005241679396173305266743588576) := by
+  obtain ⟨hValid, hCost⟩ := CubeRootPolytopeSimplex.list_valid_and_upper_eq
+    simplexGroup02 178474296000 determinants geometryChecked determinantsChecked (by decide +kernel)
+  refine ⟨hValid, hCost.trans ?_⟩
+  decide +kernel
+
+end LeanGoldbach.CubeRootNinePolytopePart19

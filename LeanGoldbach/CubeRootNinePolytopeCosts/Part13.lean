@@ -1,0 +1,77 @@
+/-
+Copyright (c) 2026 Alpha Squared Labs. All rights reserved.
+Released under Apache 2.0 license as described in LICENSE.
+Authors: Alpha Squared Labs, Codex
+-/
+import LeanGoldbach.CubeRootNinePolytopeCosts.Part13.Group01
+import LeanGoldbach.CubeRootNinePolytopeCosts.Part13.Group02
+import LeanGoldbach.CubeRootNinePolytopeCosts.Part13.Group03
+import LeanGoldbach.CubeRootNinePolytopeCosts.Part13.Group04
+import LeanGoldbach.CubeRootNinePolytopeCosts.Part13.Group05
+import LeanGoldbach.CubeRootNinePolytopeCosts.Part13.Certificate52Cover02
+import LeanGoldbach.CubeRootNinePolytopeCosts.Part13.Certificate52Cover03
+import LeanGoldbach.CubeRootNinePolytopeCosts.Part13.Group06
+import LeanGoldbach.CubeRootNinePolytopeCosts.Part13.Group07
+import LeanGoldbach.CubeRootNinePolytopeCosts.Part13.Group08
+
+/-! Verified covers and budgets for the nine-factor rows of this block. -/
+
+namespace LeanGoldbach
+
+open CubeRootNinePolytopePart13
+
+set_option Elab.async false
+set_option maxHeartbeats 0
+set_option maxRecDepth 20000
+/-- The simplices for row 52 cover branch 1 under its inherited cell and cut inequalities. -/
+private theorem certificate52Cover01_checked : certificate52Cover01.check certificate52.simplices (certificate52.constraints.map fun c i => (c.coefficient certificate52.row i : ℚ) - (c.rhsUnits certificate52.row : ℚ)/200) = true := by
+  rw [certificate52Cover01, CubeRootPolytopeCutTree.check, certificate52Cover02_checked, certificate52Cover03_checked] <;> rfl
+/-- The simplices for table row 52 in the 9-atom cover, part 13 are valid, cover its closed cell and meet its direct-density budget. -/
+private theorem certificate52_valid : certificate52.valid = true := by
+  apply CubeRootPolytopeSimplexCertificate.valid_of_shards
+  · simp only [certificate52,
+      simplexGroup01_valid_and_cost.1,
+      simplexGroup02_valid_and_cost.1,
+      simplexGroup03_valid_and_cost.1,
+      simplexGroup04_valid_and_cost.1,
+      simplexGroup05_valid_and_cost.1,
+      List.all_append,
+      Bool.and_self]
+  · exact certificate52Cover01_checked
+  · simp only [certificate52,
+      simplexGroup01_valid_and_cost.2,
+      simplexGroup02_valid_and_cost.2,
+      simplexGroup03_valid_and_cost.2,
+      simplexGroup04_valid_and_cost.2,
+      simplexGroup05_valid_and_cost.2,
+      List.map_append,
+      List.sum_append]
+    decide +kernel
+/-- The simplices for table row 53 in the 9-atom cover, part 13 are valid, cover its closed cell and meet its direct-density budget. -/
+private theorem certificate53_valid : certificate53.valid = true := by
+  apply CubeRootPolytopeSimplexCertificate.valid_of_shards
+  · simp only [certificate53,
+      simplexGroup06_valid_and_cost.1,
+      simplexGroup07_valid_and_cost.1,
+      simplexGroup08_valid_and_cost.1,
+      List.all_append,
+      Bool.and_self]
+  · decide +kernel
+  · simp only [certificate53,
+      simplexGroup06_valid_and_cost.2,
+      simplexGroup07_valid_and_cost.2,
+      simplexGroup08_valid_and_cost.2,
+      List.map_append,
+      List.sum_append]
+    decide +kernel
+/-- List of simplex covers with affine cuts for the 9-atom rows in part 13. -/
+noncomputable def cubeRootNineDirectPolytopesPart13 : List (CubeRootPolytopeSimplexCertificate 8) :=
+  [certificate52, certificate53]
+/-- Verifies the simplex coverage and direct-density budgets for every listed certificate (9-atom rows in part 13). -/
+theorem cubeRootNineDirectPolytopesPart13_valid :
+    cubeRootNineDirectPolytopesPart13.all CubeRootPolytopeSimplexCertificate.valid = true := by
+  simp only [cubeRootNineDirectPolytopesPart13, List.all_cons, List.all_nil,
+    certificate52_valid,
+    certificate53_valid, Bool.and_self]
+
+end LeanGoldbach

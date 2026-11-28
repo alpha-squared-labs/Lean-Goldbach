@@ -1,0 +1,34 @@
+/-
+Copyright (c) 2026 Alpha Squared Labs. All rights reserved.
+Released under Apache 2.0 license as described in LICENSE.
+Authors: Alpha Squared Labs, Codex
+-/
+import LeanGoldbach.CubeRootNinePolytopeCosts.Part23.Data
+import LeanGoldbach.CubeRootPolytopeShardCheck
+
+/-! Geometry and cost for part of the simplex cover of the nine-factor row 89. -/
+
+namespace LeanGoldbach.CubeRootNinePolytopePart23
+
+set_option Elab.async false
+set_option maxHeartbeats 0
+set_option maxRecDepth 20000
+/-- Oriented projected determinants of the simplices in group 8 of 9-atom row 89, in list order. -/
+private def determinants : List ℚ :=
+  [(mkRat 27 17408000000000000000000), (mkRat (-27) 27852800000000000000000), (mkRat (-243) 174080000000000000000000), (mkRat (-1) 1638400000000000000000), (mkRat 2187 2263040000000000000000000), (mkRat 729 565760000000000000000000), (mkRat 1 1638400000000000000000), (mkRat (-81) 70720000000000000000000)]
+/-- Every simplex in group 8 of 9-atom row 89 passes the vertex and barycentric geometry checks after denominators are cleared. -/
+private theorem geometryChecked : simplexGroup08.all (fun s => decide (s.scaledGeometry 10581480000)) = true := by
+  decide +kernel
+/-- The projected determinants computed from group 8 of 9-atom row 89 agree entry by entry with the stored rationals. -/
+private theorem determinantsChecked :
+    simplexGroup08.map (fun s => CubeRootPolytopeSimplex.scaledProjectedDet s.vertices 10581480000) = determinants := by
+  decide +kernel
+/-- The simplices in group 8 of 9-atom row 89 are valid and their quadrature bounds sum to the stated rational cost. -/
+theorem simplexGroup08_valid_and_cost :
+    simplexGroup08.all CubeRootPolytopeSimplex.valid = true ∧ (simplexGroup08.map (·.upper)).sum = (mkRat 30918452363866171059355437700032972176900323685440274988921475941166563315629610963803 65151004861052761443385445704400561500677470596450127108683525947403922495022466308177100800000000000) := by
+  obtain ⟨hValid, hCost⟩ := CubeRootPolytopeSimplex.list_valid_and_upper_eq
+    simplexGroup08 10581480000 determinants geometryChecked determinantsChecked (by decide +kernel)
+  refine ⟨hValid, hCost.trans ?_⟩
+  decide +kernel
+
+end LeanGoldbach.CubeRootNinePolytopePart23
