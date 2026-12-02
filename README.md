@@ -22,12 +22,35 @@ Install Git and the Lean toolchain manager Elan. Run the commands from the direc
 
 ```sh
 lake exe cache get
+```
+
+You can also fetch published build outputs for the pinned GRH dependency and the current
+LeanGoldbach commit. The `linux-x86_64` scope identifies the platform that produced the
+cached outputs. If either cache is unavailable, continue with the build below.
+[Cache service configuration](lake-cache.toml)
+
+```sh
+mathlib_rev=$(git -C .lake/packages/mathlib rev-parse --verify HEAD) &&
+  LAKE_CONFIG="$PWD/lake-cache.toml" lake cache get \
+    --service lean-public \
+    --package GRH \
+    --scope "lean-goldbach/grh/v4.35.0/linux-x86_64/$mathlib_rev" \
+    --rev HEAD
+LAKE_CONFIG="$PWD/lake-cache.toml" lake cache get \
+  --service lean-public \
+  --scope lean-goldbach/v4.35.0/linux-x86_64 \
+  --rev HEAD
+```
+
+Build the library and the GRH instances.
+
+```sh
 lake build LeanGoldbach +LeanGoldbach.FromGRH
 ```
 
-The first command fetches Mathlib's compiled cache. The default target `LeanGoldbach`, also selected by plain `lake build`, checks the conditional theorems. The explicit `+LeanGoldbach.FromGRH` target checks both sets of GRH instances and builds the pinned upstream `Main` module if its compiled artifact is missing. The finite certificates are included as Lean sources and are checked during compilation. [Library entry point](LeanGoldbach.lean) · [GRH entry point](LeanGoldbach/FromGRH.lean)
+The default target `LeanGoldbach`, also selected by plain `lake build`, checks the conditional theorems. The explicit `+LeanGoldbach.FromGRH` target checks both sets of GRH instances and builds the pinned upstream `Main` module if its compiled artifact is missing. The finite certificates are included as Lean sources and are checked during compilation. [Library entry point](LeanGoldbach.lean) · [GRH entry point](LeanGoldbach/FromGRH.lean)
 
-The cache, build, and inspection commands were tested in the release directory. We also checked all 1,026 local Lean source files individually with a single Lean thread, including the archived module. The largest peak resident memory recorded for an individual file was 18.57 GB (18,571,198,464 bytes). The pinned GRH dependency used its original source and a separate parallel Lake build.
+The Mathlib cache fetch, build, and inspection commands were tested in the release directory. We also checked all 1,026 local Lean source files individually with a single Lean thread, including the archived module. The largest peak resident memory recorded for an individual file was 18.57 GB (18,571,198,464 bytes). The pinned GRH dependency used its original source and a separate parallel Lake build.
 
 To inspect the main theorem and its proof axioms after building, run
 
